@@ -5,6 +5,29 @@ The project is **LTI – Talent Tracking System**, a full-stack ATS (Express + P
 The current database has 4 tables: `Candidate`, `Education`, `WorkExperience`, `Resume`.  
 The mission is to expand it by converting a Mermaid ERD (to be provided by the user) into Prisma migrations that enable a **full job-application flow**. Best practices (indexes, normalization) must be applied even if the ERD omits them.
 
+> **Scope assumption:** The database and API are only consumed by this project (no external clients). This means column/table renames and structural changes are safe as long as the frontend code is updated atomically in the same migration cycle.
+
+---
+
+## Non-Destructive Migration Constraint
+
+Any migration that could break the existing frontend **must be handled safely**. Since the DB and API are used exclusively by this project, destructive changes are allowed but must follow these rules:
+
+| Change type | Rule |
+|---|---|
+| **Add new table / column** | Safe — always allowed |
+| **Add index** | Safe — always allowed |
+| **Rename column or table** | Must update all Prisma model references and any raw SQL/queries in the backend in the same PR |
+| **Drop column** | Only if confirmed unused by grepping the entire codebase; add a deprecation step if uncertain |
+| **Change column type** | Only with an explicit data migration step; never change type in-place on a populated column |
+| **Add NOT NULL column** | Must provide a `@default(...)` value or backfill existing rows before removing the default |
+| **Drop table** | Only after confirming zero references in `schema.prisma`, backend services, and frontend API calls |
+
+**Before any destructive migration step**, run a grep across `backend/src/` to confirm the affected column/table is not referenced:
+```bash
+grep -r "columnOrTableName" backend/src/
+```
+
 ---
 
 ## Current DB State (confirmed via MCP)
@@ -47,6 +70,8 @@ Before writing the migration, verify:
 - [ ] Timestamps use `@default(now())` for `createdAt` and `@updatedAt` where applicable
 - [ ] No data duplication (e.g., `InterviewType` is a lookup table, not embedded string)
 - [ ] Existing FK indexes missing on `Education`, `WorkExperience`, `Resume` are added
+- [ ] No destructive change targets a column/table still referenced in `backend/src/` (grep check)
+- [ ] Any new NOT NULL column has a `@default(...)` to avoid breaking existing rows
 
 ### Step 4 — Generate the Migration
 ```bash
