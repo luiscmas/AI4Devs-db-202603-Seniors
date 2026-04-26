@@ -13,3 +13,4 @@
 9. also add to the commit the rest of changes in the repo, and don't forget to update prompts-LCMVDM.md
 10. [ERD provided — mermaid diagram with COMPANY, EMPLOYEE, POSITION, INTERVIEW_FLOW, INTERVIEW_STEP, INTERVIEW_TYPE, CANDIDATE, APPLICATION, INTERVIEW entities and their relationships]
 11. add prompts to file, please
+12. create a readme.md file explaining what we did
